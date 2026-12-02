@@ -31,8 +31,19 @@ export function normalizeWhatsapp(input: string): string {
 export const whatsappLink = (phone: string | undefined, text: string) =>
   `https://wa.me/${phone ?? ""}?text=${encodeURIComponent(text)}`;
 
-export const proposalMessage = (names: string, title: string, link: string) =>
-  `¡Hola ${names}! Les dejamos una nueva propuesta en el portal: "${title}". La pueden ver acá: ${link}`;
+/** The agency's text; the proposal's description goes as one bullet per line, and is left out when empty. */
+export function proposalMessage(names: string, title: string, description: string, link: string): string {
+  const lines = description
+    .split("\n")
+    .map((line) => line.replace(/^\s*[-*•]\s*/, "").trim())
+    .filter(Boolean);
+  return [
+    `Hola ${names}! Cómo están?`,
+    `Queriamos avisarles que ya están subidas las propuestas de "${title}" en el portal. La pueden ver acá: ${link}`,
+    ...(lines.length ? ["Descripción:", ...lines.map((line) => `* ${line}`)] : []),
+    "Cualquier cosa nos avisan!",
+  ].join("\n");
+}
 
 export const reminderMessage = (names: string, title: string, link: string) =>
   `¡Hola ${names}! Les recordamos que tienen para ver la propuesta "${title}". Cuando puedan, nos cuentan qué les pareció: ${link}`;

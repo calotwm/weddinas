@@ -89,6 +89,9 @@ export function guestSummary(all: Guest[]): GuestSummary {
 /** Menu answers that mean "no restriction". */
 const NO_RESTRICTION = /^(sin restric|ninguna|no$|no tiene|-$|normal$|standard$)/;
 
+/** A menu answer worth showing: not empty and not one of the "no restriction" answers. */
+export const hasRestriction = (menu: string) => Boolean(fold(menu)) && !NO_RESTRICTION.test(fold(menu));
+
 export interface RestrictionGroup {
   name: string;
   /** Who has it, as "Apellido, Nombre", sorted. */
@@ -184,6 +187,8 @@ export function isMissing(guest: Guest, field: MissingField): boolean {
 export interface GuestFilter {
   /** "all" or absent keeps every status. */
   status?: GuestStatus | "all";
+  /** "A" or "B" keeps that list only; "all" or absent keeps both. */
+  list?: "A" | "B" | "all";
   /** A table name; empty or absent keeps every table. */
   table?: string;
   /** Guests must have every one of these fields empty. */
@@ -204,11 +209,12 @@ function searchable(guest: Guest): string {
 
 /** The guests that pass every given filter; the order is kept. */
 export function filterGuests<T extends Guest>(guests: T[], filter: GuestFilter): T[] {
-  const { status = "all", table = "", missing = [], query = "" } = filter;
+  const { status = "all", list = "all", table = "", missing = [], query = "" } = filter;
   const wanted = fold(query);
   return guests.filter(
     (g) =>
       (status === "all" || g.status === status) &&
+      (list === "all" || (list === "B") === (g.list === "B")) &&
       (!table || g.table.trim() === table) &&
       missing.every((field) => isMissing(g, field)) &&
       (!wanted || searchable(g).includes(wanted)),

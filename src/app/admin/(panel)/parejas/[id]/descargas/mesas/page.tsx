@@ -1,6 +1,6 @@
 import { PrintSheet } from "@/components/print/print-sheet";
 import { downloadsPath } from "@/components/print/sheets";
-import { tableSheet } from "@/core/guests";
+import { hasRestriction, tableSheet } from "@/core/guests";
 import { sheetCouple } from "../data";
 
 export const dynamic = "force-dynamic";
@@ -29,7 +29,7 @@ export default async function TablesDownloadPage({ params }: { params: Promise<{
                 {t.guests.map((g) => (
                   <li key={g.id}>
                     {g.name}
-                    {g.restriction && !/^sin restric/i.test(g.restriction) && <span className="text-ink/55"> · {g.restriction}</span>}
+                    {hasRestriction(g.restriction) && <span className="font-semibold text-forest"> · Menú: {g.restriction}</span>}
                   </li>
                 ))}
               </ol>

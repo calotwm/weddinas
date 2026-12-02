@@ -44,7 +44,7 @@ export function mentionsFor(couples: CoupleView[], member: string): Mention[] {
         .filter((comment) => comment.mentions.includes(member))
         .map((comment) => ({
           coupleId: couple.id,
-          coupleName: `${couple.partnerA} & ${couple.partnerB}`,
+          coupleName: `${couple.partnerA} y ${couple.partnerB}`,
           blockKey: comment.blockKey,
           blockName: couple.brief.find((b) => b.key === comment.blockKey)?.name ?? "Rubro quitado",
           comment,

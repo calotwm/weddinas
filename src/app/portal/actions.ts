@@ -19,7 +19,6 @@ import { safeHttpUrl as safeUrl } from "@/core/url";
 import { readWebForm } from "@/core/web-options";
 import { requireCoupleId } from "@/server/auth";
 import { portal } from "@/server/container";
-import { attachReceipt, type ReceiptResult } from "@/server/receipts";
 import { addFamilyMemberFrom, removeFamilyMemberFrom, saveFamilyPhoto, updateFamilyMemberFrom } from "./familia/family-forms";
 
 // Every action takes the couple id from the signed session, never from the form.
@@ -223,12 +222,7 @@ export async function importGuests(_prev: GuestImportResult, formData: FormData)
   return result;
 }
 
-export async function uploadPaymentReceipt(_prev: ReceiptResult, formData: FormData): Promise<ReceiptResult> {
-  const coupleId = await requireCoupleId();
-  const result = await attachReceipt(coupleId, formData);
-  if (result?.ok) revalidatePath("/", "layout");
-  return result;
-}
+// Payment files are the team's: the couple sees them but cannot upload them (phase 11 S13).
 
 // Answers from the invitation web that did not match a guest: the couple can assign or dismiss them too.
 

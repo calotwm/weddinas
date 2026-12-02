@@ -51,11 +51,13 @@ function alertText(a: CoupleAlert): string {
 function Alerts({ alerts, origin }: { alerts: CoupleAlert[]; origin: string }) {
   if (alerts.length === 0) return null;
   return (
-    <section aria-labelledby="alerts-title" className="card">
-      <h2 id="alerts-title" className="flex items-center gap-2 font-semibold text-rust">
+    <details open aria-labelledby="alerts-title" className="card group">
+      <summary id="alerts-title" className="flex cursor-pointer list-none items-center gap-2 font-semibold text-rust">
         <Icon name="bell" className="h-5 w-5" />
         Alertas ({alerts.length})
-      </h2>
+        <span className="ml-auto text-sm font-normal text-ink/50 group-open:hidden">Ver</span>
+        <span className="ml-auto hidden text-sm font-normal text-ink/50 group-open:inline">Achicar</span>
+      </summary>
       <ul className="mt-3 divide-y divide-forest/6">
         {alerts.map((a) => (
           <li key={`${a.kind}-${a.coupleId}-${a.id}`} className="flex flex-wrap items-center gap-x-3">
@@ -70,14 +72,14 @@ function Alerts({ alerts, origin }: { alerts: CoupleAlert[]; origin: string }) {
               </span>
             </Link>
             {a.kind === "reminder" && (
-              <WhatsappButton phone={a.whatsapp} text={reminderMessage(a.names, a.title, `${origin}/portal/propuestas`)}>
+              <WhatsappButton text={reminderMessage(a.names, a.title, `${origin}/portal/propuestas`)}>
                 Recordar por WhatsApp
               </WhatsappButton>
             )}
           </li>
         ))}
       </ul>
-    </section>
+    </details>
   );
 }
 

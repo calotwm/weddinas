@@ -11,7 +11,7 @@ import { requireAdmin } from "@/server/auth";
 import { portal } from "@/server/container";
 import { loadRates } from "@/server/rates";
 import { deleteBudgetCharge, deleteBudgetItem, deletePayment, markPaymentPaid, payBudgetCharge, removePaymentFile, saveBudgetSettings, uploadPaymentReceipt } from "@/app/admin/planner-actions";
-import { ReceiptForm } from "@/app/portal/presupuesto/receipt-form";
+import { ReceiptForm } from "./receipt-form";
 import { BudgetItemForm, ChargeForm, PaymentForm } from "./forms";
 
 export const dynamic = "force-dynamic";

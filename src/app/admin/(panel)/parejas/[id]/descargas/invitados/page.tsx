@@ -1,5 +1,7 @@
 import { GUEST_SHEET_COLUMNS, guestSheet, type GuestSheetRow } from "@/components/print/guest-sheet";
+import { RestrictionSummary } from "@/components/planner/guest-summary";
 import { PrintSheet } from "@/components/print/print-sheet";
+import { restrictionSummary } from "@/core/guests";
 import { downloadsPath } from "@/components/print/sheets";
 import { sheetCouple } from "../data";
 
@@ -23,6 +25,8 @@ export default async function GuestsDownloadPage({ params }: { params: Promise<{
         <p className="text-ink/60">Todavía no hay invitados cargados.</p>
       ) : (
         <>
+          {/* Only in the download, not on the list pages (phase 11 S8). */}
+          <RestrictionSummary groups={restrictionSummary(couple.guests)} />
           <GuestTable rows={rows} />
           {listB.length > 0 && (
             <section className="space-y-2 pt-4">

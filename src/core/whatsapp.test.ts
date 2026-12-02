@@ -32,8 +32,24 @@ describe("messages", () => {
   const link = "https://portal.weddinas.com/portal/propuestas";
 
   it("announces a new proposal and reminds about it", () => {
-    expect(proposalMessage("Delfi & Juancho", "DJ: Tommy Muñoz", link)).toBe(
-      `¡Hola Delfi & Juancho! Les dejamos una nueva propuesta en el portal: "DJ: Tommy Muñoz". La pueden ver acá: ${link}`,
+    expect(proposalMessage("Delfi y Juancho", "DJ", "Tres opciones de DJ\n- Incluye luces\n\n• Precios en USD", link)).toBe(
+      [
+        "Hola Delfi y Juancho! Cómo están?",
+        `Queriamos avisarles que ya están subidas las propuestas de "DJ" en el portal. La pueden ver acá: ${link}`,
+        "Descripción:",
+        "* Tres opciones de DJ",
+        "* Incluye luces",
+        "* Precios en USD",
+        "Cualquier cosa nos avisan!",
+      ].join("\n"),
+    );
+    // Without a description the message skips that part.
+    expect(proposalMessage("Delfi y Juancho", "DJ", "  ", link)).toBe(
+      [
+        "Hola Delfi y Juancho! Cómo están?",
+        `Queriamos avisarles que ya están subidas las propuestas de "DJ" en el portal. La pueden ver acá: ${link}`,
+        "Cualquier cosa nos avisan!",
+      ].join("\n"),
     );
     expect(reminderMessage("Delfi & Juancho", "DJ: Tommy Muñoz", link)).toBe(
       `¡Hola Delfi & Juancho! Les recordamos que tienen para ver la propuesta "DJ: Tommy Muñoz". Cuando puedan, nos cuentan qué les pareció: ${link}`,
@@ -86,5 +102,12 @@ describe("reminderDue", () => {
   it("counts days in Buenos Aires, not UTC", () => {
     // 23:30 on 10 Nov in Buenos Aires is already 11 Nov in UTC; the reminder still goes on 12 Nov.
     expect(reminderDue("2026-11-11T02:30:00.000Z", new Date("2026-11-12T22:00:00.000Z"))).toBe(true);
+  });
+});
+
+describe("couple names (phase 11 S12)", () => {
+  it("joins the two names with «y», not «&»", async () => {
+    const { coupleNames } = await import("./couple");
+    expect(coupleNames({ partnerA: "Delfi", partnerB: "Juancho" })).toBe("Delfi y Juancho");
   });
 });

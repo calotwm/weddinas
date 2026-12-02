@@ -3,9 +3,7 @@ import { Icon } from "@/components/icons";
 import { BudgetItemCard, BudgetOverview, DueAlert, orderedBudgetItems, PaidDivider, RatesNote } from "@/components/planner/budget";
 import { today } from "@/lib/format";
 import { loadRates } from "@/server/rates";
-import { uploadPaymentReceipt } from "../actions";
 import { getCurrentCouple } from "../data";
-import { ReceiptForm } from "./receipt-form";
 
 export default async function BudgetPage() {
   const couple = await getCurrentCouple();
@@ -43,9 +41,6 @@ export default async function BudgetPage() {
                   brief={couple.brief}
                   ipc={ipc}
                   anchor={anchor}
-                  receiptAction={(p) => (
-                    <ReceiptForm action={uploadPaymentReceipt} itemId={item.id} paymentId={p.id} hasFiles={Boolean(p.receiptId)} />
-                  )}
                 />
               </Fragment>
             ))}

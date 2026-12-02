@@ -81,7 +81,7 @@ export default async function ChecklistAdminPage({ params }: { params: Promise<{
             pendientes de meses anteriores, las de este mes y las próximas.
           </p>
         </div>
-        <WhatsappCoverButton phone={couple.whatsapp} text={message} imageSrc="/img/month-topics-cover.jpg" fileName="temas-del-mes.jpg">
+        <WhatsappCoverButton text={message} imageSrc="/img/month-topics-cover.jpg" fileName="temas-del-mes.jpg">
           Enviar temas por WhatsApp
         </WhatsappCoverButton>
       </div>

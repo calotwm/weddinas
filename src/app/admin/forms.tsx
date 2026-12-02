@@ -169,7 +169,7 @@ export function RegenerateCodeForm({
   );
 }
 
-const PREVIEW_VALUES = { nombres: "Delfi & Juancho", codigo: "DELFIYJUANCHO27" };
+const PREVIEW_VALUES = { nombres: "Delfi y Juancho", codigo: "DELFIYJUANCHO27" };
 
 export function WelcomeTemplateForm({ template, origin }: { template: string; origin: string }) {
   const [state, action] = useActionState(saveWelcomeTemplate, null);

@@ -332,12 +332,13 @@ function GuestRows({ guests, actions, coupleId }: { guests: Guest[]; actions: Gu
 
 export function GuestManager({ guests, actions, coupleId }: { guests: Guest[]; actions: GuestActions; coupleId?: string }) {
   const [status, setStatus] = useState<GuestStatus | "all">("all");
+  const [list, setList] = useState<"A" | "B" | "all">("all");
   const [table, setTable] = useState("");
   const [missing, setMissing] = useState<MissingField[]>([]);
   const [query, setQuery] = useState("");
   const sorted = useMemo(() => sortGuests(guests), [guests]);
   const tables = useMemo(() => tableNames(guests), [guests]);
-  const visible = useMemo(() => filterGuests(sorted, { status, table, missing, query }), [sorted, status, table, missing, query]);
+  const visible = useMemo(() => filterGuests(sorted, { status, list, table, missing, query }), [sorted, status, list, table, missing, query]);
   const lists = useMemo(() => splitLists(visible), [visible]);
   const counts = useMemo(() => Object.fromEntries(GUEST_STATUSES.map((s) => [s, guests.filter((g) => g.status === s).length])), [guests]);
   const missingCounts = useMemo(
@@ -377,6 +378,17 @@ export function GuestManager({ guests, actions, coupleId }: { guests: Guest[]; a
                 className={`chip cursor-pointer py-1.5 transition-colors ${status === s ? "bg-forest text-cream" : s === "all" ? "bg-sand text-forest" : STATUS_TONE[s]}`}
               >
                 {s === "all" ? `Todos (${guests.length})` : `${GUEST_STATUS_LABEL[s]} (${counts[s]})`}
+              </button>
+            ))}
+            {(["A", "B"] as const).map((l) => (
+              <button
+                key={l}
+                type="button"
+                aria-pressed={list === l}
+                onClick={() => setList((current) => (current === l ? "all" : l))}
+                className={`chip cursor-pointer py-1.5 transition-colors ${list === l ? "bg-forest text-cream" : "bg-sand text-forest"}`}
+              >
+                Lista {l} ({guests.filter((g) => (l === "B") === (g.list === "B")).length})
               </button>
             ))}
           </div>

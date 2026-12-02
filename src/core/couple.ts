@@ -518,7 +518,7 @@ export const emptyPublicInfo = (): PublicInfo => ({
 /** Drafts stay hidden from the couple until the team presents them. */
 export const isPresented = (p: Pick<Proposal, "presentedAt">) => p.presentedAt !== null;
 
-export const coupleNames = (c: Pick<Couple, "partnerA" | "partnerB">) => `${c.partnerA} & ${c.partnerB}`;
+export const coupleNames = (c: Pick<Couple, "partnerA" | "partnerB">) => `${c.partnerA} y ${c.partnerB}`;
 
 export interface ChecklistSections {
   /** Open tasks of months already gone ("Pendientes de meses anteriores"). */

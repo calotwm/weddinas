@@ -62,8 +62,8 @@ describe("coupleAlerts", () => {
       now,
     );
     expect(alerts.filter((x) => x.kind === "proposal")).toEqual([
-      { kind: "proposal", coupleId: "c1", names: "Delfi & Juancho", id: "legacy", title: "Ambientación", days: 36 },
-      { kind: "proposal", coupleId: "c1", names: "Delfi & Juancho", id: "old", title: "Ambientación", days: 7 },
+      { kind: "proposal", coupleId: "c1", names: "Delfi y Juancho", id: "legacy", title: "Ambientación", days: 36 },
+      { kind: "proposal", coupleId: "c1", names: "Delfi y Juancho", id: "old", title: "Ambientación", days: 7 },
     ]);
   });
 
@@ -86,7 +86,7 @@ describe("coupleAlerts", () => {
       );
     expect(at("2026-11-12T21:59:00.000Z")).toEqual([]);
     expect(at("2026-11-12T22:00:00.000Z")).toEqual([
-      { kind: "reminder", coupleId: "c1", names: "Delfi & Juancho", id: "dj", title: "DJ", whatsapp: "5491122334455" },
+      { kind: "reminder", coupleId: "c1", names: "Delfi y Juancho", id: "dj", title: "DJ", whatsapp: "5491122334455" },
     ]);
     expect(at("2026-11-17T22:00:00.000Z").map((x) => x.kind)).toEqual(["proposal"]);
   });
@@ -112,8 +112,8 @@ describe("coupleAlerts", () => {
       now,
     );
     expect(alerts).toEqual([
-      { kind: "payment", coupleId: "c1", names: "Delfi & Juancho", id: "overdue", title: "Sabores", amount: 1000, currency: "ARS", dueDate: "2026-11-01", overdue: true },
-      { kind: "payment", coupleId: "c1", names: "Delfi & Juancho", id: "soon", title: "Foto", amount: 1000, currency: "USD", dueDate: "2026-11-13", overdue: false },
+      { kind: "payment", coupleId: "c1", names: "Delfi y Juancho", id: "overdue", title: "Sabores", amount: 1000, currency: "ARS", dueDate: "2026-11-01", overdue: true },
+      { kind: "payment", coupleId: "c1", names: "Delfi y Juancho", id: "soon", title: "Foto", amount: 1000, currency: "USD", dueDate: "2026-11-13", overdue: false },
     ]);
   });
 
@@ -125,7 +125,7 @@ describe("coupleAlerts", () => {
       { id: "nomonth", title: "Lista de invitados", done: false },
     ] as ChecklistTask[];
     expect(coupleAlerts([couple({ tasks })], today, now)).toEqual([
-      { kind: "task", coupleId: "c1", names: "Delfi & Juancho", id: "past", title: "Elegir DJ", month: "2026-10" },
+      { kind: "task", coupleId: "c1", names: "Delfi y Juancho", id: "past", title: "Elegir DJ", month: "2026-10" },
     ]);
   });
 

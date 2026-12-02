@@ -104,7 +104,7 @@ export default async function CoupleAdminPage({ params }: { params: Promise<{ id
                   )}
                   {isPresented(p) && p.status === "pending" && (
                     <div className="mt-2">
-                      <WhatsappButton phone={couple.whatsapp} text={proposalMessage(names, p.title, `${origin}/portal/propuestas`)} />
+                      <WhatsappButton text={proposalMessage(names, p.title, p.description, `${origin}/portal/propuestas`)} />
                     </div>
                   )}
                   {p.coupleComment && <p className="mt-2 rounded-xl bg-peach-soft px-3 py-2 text-sm text-ink/80">“{p.coupleComment}”</p>}
@@ -202,21 +202,6 @@ export default async function CoupleAdminPage({ params }: { params: Promise<{ id
             <div>
               <label htmlFor="weddingDate" className="label">Fecha y hora</label>
               <input id="weddingDate" name="weddingDate" type="datetime-local" required defaultValue={couple.weddingDate} className="field" />
-            </div>
-            <div>
-              <label htmlFor="whatsapp" className="label">WhatsApp de los novios</label>
-              <input
-                id="whatsapp"
-                name="whatsapp"
-                type="tel"
-                inputMode="tel"
-                maxLength={25}
-                pattern="\+?[0-9 \-]{8,24}"
-                defaultValue={couple.whatsapp ? `+${couple.whatsapp}` : ""}
-                className="field"
-                placeholder="Ej: 11 2233 4455"
-              />
-              <p className="hint">Con este número, los botones “Avisar por WhatsApp” abren directo su chat.</p>
             </div>
             <SubmitButton doneText="¡Guardado!">Guardar</SubmitButton>
           </form>
