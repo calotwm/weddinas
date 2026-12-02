@@ -1,4 +1,4 @@
-import { categoryName } from "./brief-catalog";
+import { BRIEF_CATALOG, categoryName } from "./brief-catalog";
 import type { BriefBlock, BudgetItem, Payment, PaymentKind } from "./couple";
 import { adjustedAmount, convert, ipcFactor, type Currency, type IpcSeries } from "./money";
 
@@ -140,8 +140,12 @@ export function summarizeBudget(items: BudgetItem[], ipc: IpcSeries | null, arsP
   };
 }
 
-/** Viáticos charged apart from the price (freight "no") that nobody marked as paid yet. */
-export const owesFreight = (item: Pick<BudgetItem, "freight" | "freightPaid">) => item.freight === "no" && !item.freightPaid;
+/**
+ * Viáticos charged apart from the price (freight "no") still to pay: paid once a Viáticos or Fletes payment
+ * is registered (not one planned for later), or when the item was marked paid with the old checkbox.
+ */
+export const owesFreight = (item: Pick<BudgetItem, "freight" | "freightPaid"> & { payments?: Payment[] }) =>
+  item.freight === "no" && !item.freightPaid && !(item.payments ?? []).some((p) => !p.planned && (p.kind === "viaticos" || p.kind === "fletes"));
 
 export const isFullyPaid = (item: BudgetItem, ipc: IpcSeries | null) => summarizeItem(item, ipc).pending <= 0 && !owesFreight(item);
 
@@ -157,9 +161,19 @@ export const budgetStage = (item: BudgetItem, ipc: IpcSeries | null): BudgetStag
 
 const STAGE_ORDER: BudgetStage[] = ["estimate", "pending", "paid"];
 
-/** Estimates first, then items with a balance, then fully paid ones; each group keeps its order. */
+const CEREMONY = "ceremonia-proveedor";
+const CATALOG_ORDER = BRIEF_CATALOG.map((b) => b.key).filter((key) => key !== CEREMONY);
+
+/** The brief catalog's order, the team's own rubros after it and Ceremonia at the very end. */
+const rubroRank = (item: BudgetItem) => {
+  if (item.category === CEREMONY) return CATALOG_ORDER.length + 1;
+  const i = CATALOG_ORDER.indexOf(item.category);
+  return i < 0 ? CATALOG_ORDER.length : i;
+};
+
+/** Estimates first, then items with a balance, then fully paid ones; inside each group, by rubro (Ceremonia last). */
 export const orderByStage = (items: BudgetItem[], ipc: IpcSeries | null) =>
-  [...items].sort((a, b) => STAGE_ORDER.indexOf(budgetStage(a, ipc)) - STAGE_ORDER.indexOf(budgetStage(b, ipc)));
+  [...items].sort((a, b) => STAGE_ORDER.indexOf(budgetStage(a, ipc)) - STAGE_ORDER.indexOf(budgetStage(b, ipc)) || rubroRank(a) - rubroRank(b));
 
 /** Items still being paid and fully paid ones, each group in its original order. */
 export function splitPaid(items: BudgetItem[], ipc: IpcSeries | null): { owing: BudgetItem[]; paid: BudgetItem[] } {

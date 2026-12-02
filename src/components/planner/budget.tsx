@@ -3,7 +3,7 @@ import type { BriefBlock } from "@/core/couple";
 
 /** The couple's brief, so custom rubros show the name the team gave them. */
 type RubroNames = ReadonlyArray<Pick<BriefBlock, "key" | "name">>;
-import { budgetStage, dueItems, nextDueDate, itemCategories, itemCategoryName, orderByStage, paidVsPending, paymentFiles, summarizeBudget, summarizeItem, type BudgetStage, type RubroReceipt } from "@/core/budget";
+import { budgetStage, dueItems, nextDueDate, itemCategories, itemCategoryName, orderByStage, owesFreight, paidVsPending, paymentFiles, summarizeBudget, summarizeItem, type BudgetStage, type RubroReceipt } from "@/core/budget";
 import type { Budget, BudgetCharge, BudgetItem, FreightIncluded, Payment, PaymentKind } from "@/core/couple";
 import type { IpcSeries, UsdQuote } from "@/core/money";
 import { addDays, formatDay, formatMoney, formatMonth } from "@/lib/format";
@@ -311,7 +311,7 @@ export function BudgetItemCard({
       )}
       <p className="text-sm text-ink/70">
         <span className="font-semibold text-forest">Flete/Viáticos:</span> {FREIGHT_LABEL[item.freight ?? "unknown"]}
-        {item.freight === "no" && (item.freightPaid ? " · pagos" : <span className="font-medium text-rust"> · faltan pagar</span>)}
+        {item.freight === "no" && (owesFreight(item) ? <span className="font-medium text-rust"> · faltan pagar</span> : " · pagos")}
       </p>
       {item.confirmedGuests !== undefined && (
         <p className="flex items-center gap-2 text-sm text-ink/70">

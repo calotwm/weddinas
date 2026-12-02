@@ -63,7 +63,6 @@ function budgetItemInput(formData: FormData): BudgetItemInput {
     note: text(formData, "note", 500),
     dueDate: text(formData, "dueDate", 10),
     freight: ["yes", "no"].includes(text(formData, "freight", 3)) ? (text(formData, "freight", 3) as "yes" | "no") : undefined,
-    freightPaid: formData.get("freightPaid") === "on",
     // Empty clears it; anything else must be a positive whole number (the service validates it and its rubro).
     confirmedGuests: text(formData, "confirmedGuests", 10) ? Number(text(formData, "confirmedGuests", 10)) : undefined,
   };
@@ -87,12 +86,23 @@ export async function saveBudgetItem(_prev: PlannerResult, formData: FormData): 
   // "Fletes" rows of a new item: each becomes a flete still to pay, with what it is for.
   const fletes = formData.getAll("fleteConcept").map((concept, n) => ({ concept: String(concept).trim().slice(0, 200), amount: amount(formData, `fleteAmount${n}`) }));
   if (fletes.some((f) => (f.concept || !Number.isNaN(f.amount)) && !(f.amount > 0))) return { error: "Cada flete necesita su monto." };
+  // Other due dates of a new item: payments planned for that day (amount optional).
+  const dues = formData.getAll("extraDueDate").map((date, n) => ({
+    date: String(date).trim(),
+    amount: text(formData, `extraDueAmount${n}`, 30) ? amount(formData, `extraDueAmount${n}`) : 0,
+    note: text(formData, `extraDueNote${n}`, 300),
+  }));
+  if (dues.some((d) => !/^\d{4}-\d{2}-\d{2}$/.test(d.date))) return { error: "Cada vencimiento necesita su fecha." };
+  if (dues.some((d) => !(d.amount >= 0))) return { error: "Revisá el monto de los vencimientos." };
   if (!/^\d{4}-\d{2}$/.test(input.baseMonth)) return { error: "Elegí el mes en que se acordó el monto." };
   try {
     if (itemId) await portal.updateBudgetItem(coupleId, itemId, input);
     else {
       const created = await portal.addBudgetItem(coupleId, input);
       for (const f of fletes.filter((f) => f.amount > 0)) await portal.addBudgetCharge(coupleId, created.id, { ...f, concept: f.concept || "Flete", kind: "fletes" });
+      for (const d of dues) {
+        await portal.addPayment(coupleId, created.id, { date: d.date, amount: d.amount, currency: created.currency, arsPerUsd: null, kind: "intermedio", note: d.note, planned: true });
+      }
     }
   } catch (e) {
     const message = e instanceof Error ? e.message : "";
@@ -165,23 +175,6 @@ export async function removePaymentFile(formData: FormData): Promise<void> {
   const removed = await portal.removePaymentFile(coupleId, text(formData, "itemId", 100), text(formData, "paymentId", 100), text(formData, "fileId", 100));
   await deleteReceipts(coupleId, [removed]);
   revalidatePath("/", "layout");
-}
-
-/** "Adicional por pagar": an extra charge that adds to the item's balance without a payment yet. */
-export async function addBudgetCharge(_prev: PlannerResult, formData: FormData): Promise<PlannerResult> {
-  await requireAdmin();
-  const value = amount(formData, "amount");
-  if (!(value > 0)) return { error: "Ingresá el monto del adicional." };
-  try {
-    await portal.addBudgetCharge(text(formData, "coupleId", 100), text(formData, "itemId", 100), {
-      concept: text(formData, "concept", 200),
-      amount: value,
-      ...(text(formData, "kind", 10) === "fletes" && { kind: "fletes" as const }),
-    });
-  } catch {
-    return { error: "No se pudo agregar el adicional." };
-  }
-  return done();
 }
 
 /** A planned payment was made today. */

@@ -6,7 +6,7 @@ import { FREIGHT_LABEL, PAYMENT_KIND } from "@/components/planner/budget";
 import { itemTracksConfirmedGuests } from "@/core/budget";
 import type { BudgetItem } from "@/core/couple";
 import type { Currency } from "@/core/money";
-import { addBudgetCharge, addPayment, saveBudgetItem, type PlannerResult } from "@/app/admin/planner-actions";
+import { addPayment, saveBudgetItem, type PlannerResult } from "@/app/admin/planner-actions";
 import { ANY_FILE_ACCEPT, MAX_DOCUMENT_BYTES, megabytes } from "@/core/upload-limits";
 
 export interface CategoryOption {
@@ -150,10 +150,7 @@ export function BudgetItemForm({
             <option value="yes">{FREIGHT_LABEL.yes}</option>
             <option value="no">{FREIGHT_LABEL.no}</option>
           </select>
-          <label className="mt-2 flex items-center gap-2 text-sm text-ink/80">
-            <input type="checkbox" name="freightPaid" defaultChecked={item?.freightPaid ?? false} />
-            Viáticos pagos (si no están incluidos)
-          </label>
+          <p className="hint mt-1">Si no están incluidos, quedan por pagar hasta que registren un pago de Viáticos o Fletes.</p>
         </div>
         {itemTracksConfirmedGuests({ category, extraCategories: extras }) && (
           <div>
@@ -172,10 +169,31 @@ export function BudgetItemForm({
           </div>
         )}
       </div>
+      {!item && <DueRows />}
       {!item && <FleteRows />}
       <Feedback state={state} />
       <SubmitButton doneText="¡Guardado!">{item ? "Guardar cambios" : "Agregar al presupuesto"}</SubmitButton>
     </form>
+  );
+}
+
+/** More due dates for a new item besides "Próximo vencimiento": each becomes a payment planned for that day. */
+function DueRows() {
+  const [rows, setRows] = useState(0);
+  return (
+    <div className="space-y-2">
+      {Array.from({ length: rows }, (_, n) => (
+        <div key={n} className="grid gap-2 sm:grid-cols-[10rem_9rem_1fr]">
+          <input name="extraDueDate" type="date" required aria-label={`Vencimiento ${n + 2}: fecha`} className="field" />
+          <input name={`extraDueAmount${n}`} inputMode="decimal" aria-label={`Vencimiento ${n + 2}: monto`} placeholder="Monto (opcional)" className="field" />
+          <input name={`extraDueNote${n}`} maxLength={300} aria-label={`Vencimiento ${n + 2}: nota`} placeholder="Nota: ej. segunda cuota" className="field" />
+        </div>
+      ))}
+      <button type="button" onClick={() => setRows((r) => r + 1)} className="btn-ghost btn-sm">
+        + Agregar otro vencimiento
+      </button>
+      {rows > 0 && <p className="hint">Cada vencimiento queda como pago «A pagar» en esa fecha y entra en las alertas.</p>}
+    </div>
   );
 }
 
@@ -233,7 +251,10 @@ export function PaymentForm({ coupleId, item, today, arsPerUsd }: { coupleId: st
         <input type="checkbox" name="planned" checked={planned} onChange={(e) => setPlanned(e.target.checked)} className="accent-forest" />
         Es para más adelante (todavía no se pagó): la fecha es cuándo pagarlo
       </label>
-      <p className="hint">Viáticos, Fletes y Adicional suman al total; los demás pagos se descuentan del monto acordado.</p>
+      <p className="hint">
+        Viáticos, Fletes y Adicional suman al total, también cuando son para más adelante (quedan por pagar hasta tocar «Pagado»); los demás pagos se
+        descuentan del monto acordado.
+      </p>
       <input name="note" maxLength={300} aria-label="Nota del pago" placeholder="Nota (opcional): ej. transferencia, recibo n°…" className="field" />
       <div>
         <label htmlFor={`receipt-${item.id}`} className="label">Archivos de pago (opcional)</label>
@@ -246,27 +267,3 @@ export function PaymentForm({ coupleId, item, today, arsPerUsd }: { coupleId: st
   );
 }
 
-/** "Adicional por pagar": an extra charge agreed now and paid later; it adds to the item's balance. */
-export function ChargeForm({ coupleId, item }: { coupleId: string; item: BudgetItem }) {
-  const [state, action] = useActionState(addBudgetCharge, null);
-  const ref = useResetOnSuccess(state);
-
-  return (
-    <form ref={ref} action={action} className="space-y-3 rounded-2xl bg-red-50 p-4 ring-1 ring-red-200">
-      <input type="hidden" name="coupleId" value={coupleId} />
-      <input type="hidden" name="itemId" value={item.id} />
-      <p className="text-sm font-semibold text-forest">Agregar adicional o flete por pagar</p>
-      <p className="hint">No es un pago: suma al total y queda en el saldo hasta que lo marquen «Pagado».</p>
-      <div className="grid grid-cols-2 gap-3">
-        <select name="kind" aria-label="Tipo" className="field col-span-2">
-          <option value="adicional">Adicional</option>
-          <option value="fletes">Flete</option>
-        </select>
-        <input name="concept" maxLength={200} aria-label="Concepto" placeholder="De qué es: ej. hora extra, traslado" className="field" />
-        <input name="amount" required inputMode="decimal" aria-label={`Monto del adicional en ${item.currency === "USD" ? "dólares" : "pesos"}`} placeholder={`Monto en ${item.currency === "USD" ? "dólares" : "pesos"}`} className="field" />
-      </div>
-      <Feedback state={state} />
-      <SubmitButton className="btn-ghost btn-sm" doneText="¡Agregado!">Agregar adicional</SubmitButton>
-    </form>
-  );
-}

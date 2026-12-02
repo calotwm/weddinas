@@ -12,7 +12,7 @@ import { portal } from "@/server/container";
 import { loadRates } from "@/server/rates";
 import { deleteBudgetCharge, deleteBudgetItem, deletePayment, markPaymentPaid, payBudgetCharge, removePaymentFile, saveBudgetSettings, uploadPaymentReceipt } from "@/app/admin/planner-actions";
 import { ReceiptForm } from "./receipt-form";
-import { BudgetItemForm, ChargeForm, PaymentForm } from "./forms";
+import { BudgetItemForm, PaymentForm } from "./forms";
 
 export const dynamic = "force-dynamic";
 
@@ -154,9 +154,6 @@ export default async function BudgetAdminPage({ params }: { params: Promise<{ id
                     </summary>
                     <div className="mt-4">
                       <BudgetItemForm coupleId={couple.id} categories={withRubro(categories, itemCategories(item), couple.brief)} defaultMonth={currentMonth()} item={item} />
-                    </div>
-                    <div className="mt-4">
-                      <ChargeForm coupleId={couple.id} item={item} />
                     </div>
                   </details>
                   <form action={deleteBudgetItem}>

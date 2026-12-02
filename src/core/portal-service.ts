@@ -879,7 +879,10 @@ export class PortalService {
       if (clean.currency !== item.currency && item.payments.length > 0) {
         throw new Error("Cannot change the currency of an item with payments");
       }
+      // The "Viáticos pagos" checkbox is gone: an item already marked keeps it while viáticos stay charged apart.
+      const wasFreightPaid = item.freightPaid;
       Object.assign(item, clean);
+      if (input.freightPaid === undefined && clean.freight === "no" && wasFreightPaid) item.freightPaid = true;
     });
   }
 
