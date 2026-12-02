@@ -795,7 +795,7 @@ export class PortalService {
 
   /** Changes a topic's title; month, draft and done stay. */
   async renameTask(coupleId: string, taskId: string, title: string): Promise<void> {
-    const clean = title.trim().replace(/s+/g, " ").slice(0, 200);
+    const clean = title.trim().replace(/\s+/g, " ").slice(0, 200);
     if (!clean) throw new Error("Title is required");
     await this.mutate(coupleId, (c) => {
       const task = c.tasks.find((t) => t.id === taskId);

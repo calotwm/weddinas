@@ -97,4 +97,11 @@ describe("PortalService checklist months", () => {
     expect((await service.getCouple(couple.id))!.tasks.find((t) => t.id === task.id)).toMatchObject({ title: "Elegir fotógrafo y video", month: "2026-12", draft: true });
     await expect(service.renameTask(couple.id, task.id, "  ")).rejects.toThrow();
   });
+
+  it("keeps every letter when renaming: only runs of spaces collapse", async () => {
+    const { couple } = await create();
+    const task = await service.addTask(couple.id, "Tema", "2026-12");
+    await service.renameTask(couple.id, task.id, "Pasar   las fotos  de  sus padres");
+    expect((await service.getCouple(couple.id))!.tasks.find((t) => t.id === task.id)?.title).toBe("Pasar las fotos de sus padres");
+  });
 });
