@@ -5,7 +5,7 @@ import { LineStateLegend } from "@/components/planner/line-state";
 import { SubmitButton } from "@/components/submit-button";
 import { BRIEF_CATALOG } from "@/core/brief-catalog";
 import { briefSearchText } from "@/core/brief-search";
-import { briefPaymentDetail, rubroReceipts } from "@/core/budget";
+import { briefFreightDetail, briefPaymentDetail, rubroReceipts } from "@/core/budget";
 import { ReceiptLinks } from "@/components/planner/budget";
 import { formatMoney } from "@/lib/format";
 import { memberName } from "@/core/team-comments";
@@ -99,6 +99,7 @@ export default async function BriefAdminPage({ params }: { params: Promise<{ id:
                   coupleId={couple.id}
                   block={block}
                   budgetPayment={block.kind === "vendor" ? briefPaymentDetail(couple.budget.items, block.key, ipc, formatMoney) : null}
+                  budgetFreight={block.kind === "vendor" ? briefFreightDetail(couple.budget.items, block.key, formatMoney) : null}
                 />
                 <BriefLinks
                   coupleId={couple.id}

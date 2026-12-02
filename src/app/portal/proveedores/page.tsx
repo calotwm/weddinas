@@ -2,7 +2,7 @@ import { Icon } from "@/components/icons";
 import { BriefBlockSummary } from "@/components/planner/brief";
 import { BriefLinks } from "@/components/planner/brief-links";
 import { LineStateLegend } from "@/components/planner/line-state";
-import { briefPaymentDetail, rubroReceipts } from "@/core/budget";
+import { briefFreightDetail, briefPaymentDetail, rubroReceipts } from "@/core/budget";
 import { formatMoney } from "@/lib/format";
 import { loadRates } from "@/server/rates";
 import { coupleEventBlocks, coupleFields } from "@/core/brief-catalog";
@@ -43,6 +43,7 @@ export default async function VendorsPage() {
               coupleId={couple.id}
               block={block}
               payment={payment(block.key)}
+              freight={briefFreightDetail(couple.budget.items, block.key, formatMoney)}
               receipts={rubroReceipts(couple.budget.items, block.key)}
             />
             <BriefLinks

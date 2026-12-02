@@ -268,3 +268,29 @@ export function dueItems(items: BudgetItem[], ipc: IpcSeries | null, today: stri
     .filter((d) => d.pending > 0)
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
 }
+
+const dayLabel = (day: string) => day.split("-").reverse().join("/");
+
+/**
+ * What the budget says about a rubro's fletes and viáticos, for the brief's "Fletes" / "Viáticos" row: whether
+ * they are included in the price, fletes still to pay, and Fletes or Viáticos payments (paid or planned).
+ * Null when the budget says nothing about them (the brief keeps its manual detail).
+ */
+export function briefFreightDetail(items: BudgetItem[], category: string, format: (amount: number, currency: Currency) => string): string | null {
+  const own = items.filter((i) => coversCategory(i, category));
+  const lines: string[] = [];
+  for (const item of own) {
+    if (item.freight === "yes") lines.push("Incluidos en el precio");
+    if (item.freight === "no") lines.push("No incluidos en el precio");
+    for (const c of item.charges ?? []) {
+      if (c.kind === "fletes") lines.push(`Flete por pagar: ${[c.concept, format(c.amount, item.currency)].filter(Boolean).join(" ")}`);
+    }
+    for (const p of item.payments) {
+      if (p.kind !== "fletes" && p.kind !== "viaticos") continue;
+      const name = p.kind === "fletes" ? "Fletes" : "Viáticos";
+      const what = [p.note.trim(), format(p.amount, p.currency)].filter(Boolean).join(" ");
+      lines.push(p.planned ? `${name} a pagar el ${dayLabel(p.date)}: ${what}` : `${name} pagados: ${what} (${dayLabel(p.date)})`);
+    }
+  }
+  return lines.length ? [...new Set(lines)].join("\n") : null;
+}

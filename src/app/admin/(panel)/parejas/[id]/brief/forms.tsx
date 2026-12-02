@@ -90,7 +90,18 @@ const ROW_DRAG_TYPE = "application/x-weddinas-brief-row";
  * never reset, so they keep what was chosen (the old action-form reset put them back on their first value while the
  * header already showed the saved status).
  */
-export function BriefBlockForm({ coupleId, block, budgetPayment }: { coupleId: string; block: BriefBlock; budgetPayment?: string | null }) {
+export function BriefBlockForm({
+  coupleId,
+  block,
+  budgetPayment,
+  budgetFreight,
+}: {
+  coupleId: string;
+  block: BriefBlock;
+  budgetPayment?: string | null;
+  /** Fletes and viáticos from the budget, shown on the "Fletes" / "Viáticos" row above its manual detail. */
+  budgetFreight?: string | null;
+}) {
   const formRef = useRef<HTMLFormElement>(null);
   const { status, error, schedule, flushPending } = useAutosave(formRef, saveBriefBlock);
   const nextId = useRef(block.fields.length);
@@ -238,6 +249,11 @@ export function BriefBlockForm({ coupleId, block, budgetPayment }: { coupleId: s
                     placeholder={f.label === "Cálculo de vinos" ? "Pegá el link del cálculo" : "Detalle"}
                     className="field !py-2"
                   />
+                  {budgetFreight && f.label === (block.fields.some((x) => x.label === "Fletes") ? "Fletes" : "Viáticos") && (
+                    <p className="mt-1 text-xs whitespace-pre-line text-forest">
+                      <span className="font-semibold">Del presupuesto:</span> {budgetFreight}
+                    </p>
+                  )}
                   {/* A link in the detail (e.g. the wine calculation) opens from here too. */}
                   {/https?:\/\/\S+/.exec(f.detail) && (
                     <a href={/https?:\/\/\S+/.exec(f.detail)![0]} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-xs font-semibold text-teal underline">

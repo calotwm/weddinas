@@ -89,6 +89,17 @@ export function withBudgetPayment(fields: BriefBlock["fields"], payment: string 
 }
 
 /**
+ * The block's "Fletes" (or "Viáticos") row with what the budget says first and the manual detail under it; a
+ * "Fletes" row is added when the block has neither.
+ */
+export function withBudgetFreight(fields: BriefBlock["fields"], freight: string | null | undefined): BriefBlock["fields"] {
+  if (!freight) return fields;
+  const label = fields.some((f) => f.label === "Fletes") ? "Fletes" : fields.some((f) => f.label === "Viáticos") ? "Viáticos" : null;
+  if (!label) return [...fields, { label: "Fletes", detail: freight, note: "" }];
+  return fields.map((f) => (f.label === label ? { ...f, detail: [freight, f.detail.trim()].filter(Boolean).join("\n") } : f));
+}
+
+/**
  * Couple-facing view of one brief block: only filled details; the Aclaraciones column stays internal.
  * `expanded` shows long details whole (printable pages); `download` links to the block's printable page.
  * `payment` is what the budget says about the rubro and replaces the manual "Pago" detail; `receipts` are the
@@ -100,6 +111,7 @@ export function BriefBlockSummary({
   expanded = false,
   download,
   payment,
+  freight,
   receipts = [],
 }: {
   coupleId: string;
@@ -107,10 +119,12 @@ export function BriefBlockSummary({
   expanded?: boolean;
   download?: string;
   payment?: string | null;
+  /** Fletes and viáticos from the budget, for the "Fletes" / "Viáticos" row. */
+  freight?: string | null;
   receipts?: RubroReceipt[];
 }) {
   // The team-only "Equipo" row never reaches the couple nor the printed vendor sheet.
-  const filled = withBudgetPayment(coupleFields(block.fields), payment).filter((f) => f.detail || f.state);
+  const filled = withBudgetFreight(withBudgetPayment(coupleFields(block.fields), payment), freight).filter((f) => f.detail || f.state);
   const shared = (block.attachments ?? []).filter((a) => !a.internal);
   return (
     <article className="card space-y-4">
