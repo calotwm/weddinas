@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { Icon } from "@/components/icons";
 import { ChecklistBoard } from "@/components/planner/checklist";
 import { SubmitButton } from "@/components/submit-button";
-import { WhatsappButton } from "@/components/whatsapp-button";
+import { WhatsappCoverButton } from "@/components/whatsapp-cover-button";
 import type { ChecklistTask } from "@/core/couple";
 import { monthTopics, monthTopicsMessage } from "@/core/whatsapp";
 import { currentMonth } from "@/lib/format";
@@ -81,7 +81,9 @@ export default async function ChecklistAdminPage({ params }: { params: Promise<{
             pendientes de meses anteriores, las de este mes y las próximas.
           </p>
         </div>
-        <WhatsappButton phone={couple.whatsapp} text={message}>Enviar temas por WhatsApp</WhatsappButton>
+        <WhatsappCoverButton phone={couple.whatsapp} text={message} imageSrc="/img/month-topics-cover.jpg" fileName="temas-del-mes.jpg">
+          Enviar temas por WhatsApp
+        </WhatsappCoverButton>
       </div>
 
       {drafts > 0 && (
