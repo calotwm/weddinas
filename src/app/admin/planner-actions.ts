@@ -1,5 +1,6 @@
 "use server";
 
+import { seatingFromForm } from "@/core/ceremony-seating";
 import { revalidatePath } from "next/cache";
 import { today } from "@/lib/format";
 import {
@@ -318,6 +319,14 @@ export async function removeMusicMoment(formData: FormData): Promise<void> {
 export async function saveMusic(formData: FormData): Promise<void> {
   await requireAdmin();
   await portal.saveMusic(text(formData, "coupleId", 100), musicInput(formData));
+  revalidatePath("/", "layout");
+}
+
+export async function saveCeremonySeating(formData: FormData): Promise<void> {
+  await requireAdmin();
+  const seating = seatingFromForm(formData);
+  if (!seating) return;
+  await portal.saveCeremonySeating(text(formData, "coupleId", 100), seating);
   revalidatePath("/", "layout");
 }
 

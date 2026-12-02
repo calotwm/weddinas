@@ -1,4 +1,5 @@
 import type { ComparisonTable } from "./comparison-table";
+import type { CeremonySeating } from "./ceremony-seating";
 import type { Adjustment, Currency } from "./money";
 
 /** "discarded": another proposal of the same rubro was approved; hidden from the couple, still shown to the team. */
@@ -451,6 +452,8 @@ export interface Couple {
   teamComments?: TeamComment[];
   /** Missing on couples stored before phase 9; the service fills the defaults on load. */
   timingSettings?: TimingSettings;
+  /** "Distribución de la ceremonia"; missing until someone saves it, then the template fills in on load. */
+  ceremonySeating?: CeremonySeating;
 }
 
 /** A team comment on a brief rubro; `@name` mentions notify those team members in the panel. */
@@ -486,7 +489,7 @@ export interface RsvpEntry {
 export type CoupleView = Omit<Couple, "accessCodeHash" | "rsvpToken"> & Required<Pick<Couple, CoupleSection>>;
 
 /** Optional in storage, always present once loaded through the service. */
-export type CoupleSection = "aesthetic" | "timing" | "guests" | "vendorTiming" | "rsvpInbox" | "teamFiles" | "teamComments" | "timingSettings";
+export type CoupleSection = "aesthetic" | "timing" | "guests" | "vendorTiming" | "rsvpInbox" | "teamFiles" | "teamComments" | "timingSettings" | "ceremonySeating";
 
 export const emptyTeamFiles = (): TeamFiles => ({
   stationeryIds: [],

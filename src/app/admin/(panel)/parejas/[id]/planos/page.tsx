@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
+import { CeremonySeatingEditor } from "@/components/planner/ceremony-seating";
 import { TeamFileCard } from "@/components/planner/team-files";
 import { PLAN_SLOT_LABELS, PLAN_SLOTS } from "@/core/couple";
+import { saveCeremonySeating } from "@/app/admin/planner-actions";
 import { removeTeamFile, uploadTeamFile } from "@/app/admin/team-file-actions";
 import { requireAdmin } from "@/server/auth";
 import { portal } from "@/server/container";
@@ -18,6 +20,7 @@ export default async function PlansAdminPage({ params }: { params: Promise<{ id:
         <h2 className="font-display text-3xl text-forest">Planos</h2>
         <p className="hint">Subí un archivo por plano (imagen, PDF, Excel, Word…); la pareja los ve en su portal, sin poder cambiarlos.</p>
       </div>
+      <CeremonySeatingEditor seating={couple.ceremonySeating} action={saveCeremonySeating} fields={{ coupleId: couple.id }} />
       <div className="grid gap-6 lg:grid-cols-2">
         {PLAN_SLOTS.map((slot) => (
           <TeamFileCard

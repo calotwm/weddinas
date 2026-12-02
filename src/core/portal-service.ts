@@ -3,6 +3,7 @@ import { matchGuest, plain, type RsvpAnswer } from "./rsvp";
 import { accessCodeFor, hashAccessCode } from "./access-code";
 import type { ComparisonSheet, ComparisonTable } from "./comparison-table";
 import { byDayTime } from "./timing";
+import { defaultCeremonySeating, normalizeCeremonySeating, type CeremonySeating } from "./ceremony-seating";
 import { normalizeWhatsapp } from "./whatsapp";
 import { normalizeSongChoice } from "./music";
 import { cleanWebSelection, webDressCode } from "./web-options";
@@ -319,6 +320,7 @@ function withPlannerDefaults(couple: Couple): LoadedCouple {
   couple.teamFiles.plans = { ...emptyTeamFiles().plans, ...couple.teamFiles.plans };
   couple.teamComments ??= [];
   couple.timingSettings ??= defaultTimingSettings();
+  couple.ceremonySeating ??= defaultCeremonySeating();
   couple.brief.forEach(withCatalogFields);
   return couple as LoadedCouple;
 }
@@ -794,6 +796,13 @@ export class PortalService {
   }
 
   /** Changes a topic's title; month, draft and done stay. */
+  async saveCeremonySeating(coupleId: string, seating: CeremonySeating): Promise<void> {
+    const clean = normalizeCeremonySeating(seating);
+    await this.mutate(coupleId, (c) => {
+      c.ceremonySeating = clean;
+    });
+  }
+
   async renameTask(coupleId: string, taskId: string, title: string): Promise<void> {
     const clean = title.trim().replace(/\s+/g, " ").slice(0, 200);
     if (!clean) throw new Error("Title is required");

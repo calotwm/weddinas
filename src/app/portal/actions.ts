@@ -12,6 +12,7 @@ import {
   uploadAestheticPhotos as savePhotos,
 } from "@/components/planner/section-forms";
 import { musicInput } from "@/components/planner/music";
+import { seatingFromForm } from "@/core/ceremony-seating";
 import type { ScheduleItem } from "@/core/couple";
 import { normalizeAlias, normalizeCbu } from "@/core/gift";
 import { safeHttpUrl as safeUrl } from "@/core/url";
@@ -89,6 +90,14 @@ export async function commentOnProposal(formData: FormData): Promise<void> {
 export async function saveMusic(formData: FormData): Promise<void> {
   const coupleId = await requireCoupleId();
   await portal.saveMusic(coupleId, musicInput(formData));
+  revalidatePath("/", "layout");
+}
+
+export async function saveCeremonySeating(formData: FormData): Promise<void> {
+  const coupleId = await requireCoupleId();
+  const seating = seatingFromForm(formData);
+  if (!seating) return;
+  await portal.saveCeremonySeating(coupleId, seating);
   revalidatePath("/", "layout");
 }
 
