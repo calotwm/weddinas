@@ -1300,8 +1300,21 @@ export class PortalService {
     const web = cleanWebSelection(input);
     const dressCode = webDressCode(web);
     await this.mutate(coupleId, (c) => {
-      c.aesthetic.web = web;
+      // The web's link is saved apart (setWebUrl): choosing options keeps it.
+      const url = c.aesthetic.web?.url;
+      c.aesthetic.web = url ? { ...web, url } : web;
       if (dressCode !== null) c.publicInfo.dressCode = dressCode;
+    });
+  }
+
+  /** The web's link next to «Web»; only http(s), anything else or "" clears it. */
+  async setWebUrl(coupleId: string, value: string): Promise<void> {
+    const url = safeHttpUrl(value.slice(0, 500));
+    await this.mutate(coupleId, (c) => {
+      const web = c.aesthetic.web ?? { option: null, choices: {} };
+      if (url) web.url = url;
+      else delete web.url;
+      c.aesthetic.web = web;
     });
   }
 

@@ -38,7 +38,14 @@ export default async function AestheticPage() {
         emptyText="Una vez que se elijan los diseños van a figurar acá."
       />
 
-      <h3 className="font-display text-2xl text-forest">Web</h3>
+      <div className="flex flex-wrap items-center gap-3">
+        <h3 className="font-display text-2xl text-forest">Web</h3>
+        {web.url && (
+          <a href={web.url} target="_blank" rel="noreferrer" className="btn-ghost btn-sm">
+            Ver su web
+          </a>
+        )}
+      </div>
       <WebOptionsForm
         web={web}
         dressCode={couple.publicInfo.dressCode}

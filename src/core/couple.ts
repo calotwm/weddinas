@@ -328,6 +328,8 @@ export interface AestheticWeb {
   option: number | null;
   /** By item id. */
   choices: Record<string, WebItemChoice>;
+  /** The couple's web once it is up, loaded by the team next to «Web». */
+  url?: string;
 }
 
 /** One moment of the wedding day schedule. */

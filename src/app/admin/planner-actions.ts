@@ -382,6 +382,12 @@ export async function saveAestheticWeb(formData: FormData): Promise<void> {
   refresh();
 }
 
+export async function saveWebUrl(formData: FormData): Promise<void> {
+  await requireAdmin();
+  await portal.setWebUrl(coupleOf(formData), text(formData, "webUrl", 500));
+  refresh();
+}
+
 export async function uploadAestheticPhotos(_prev: PlannerResult, formData: FormData): Promise<PlannerResult> {
   await requireAdmin();
   const result = await savePhotos(coupleOf(formData), formData);
