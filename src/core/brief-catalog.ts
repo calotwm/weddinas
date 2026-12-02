@@ -45,7 +45,7 @@ export const BRIEF_CATALOG: CatalogBlock[] = [
   { key: "ceremonia", name: "Ceremonia", kind: "event", core: true, fields: ["Música",  "Reservados",  "Damas de honor",  "Caballeros de honor",  "Testigos",  "Votos",  "Discursos",  "Entrada novio",  "Cortejo",  "Entrada novia",  "Anillos",  "Tirada"] },
   { key: "espacio", name: "Espacio", kind: "vendor", core: true, fields: ["Pago",  "Cantidad de horas",  "Cantidad de personas confirmadas",  "Servicio",  "Fletes",  "Depósito de garantía",  "Impuestos musicales",  "Canon",  "Detalle del servicio",  "Mobiliario",  "Adicionales"] },
   { key: "ceremonia-proveedor", name: "Ceremonia", kind: "vendor", core: true, fields: vendor(["Oficiante", "Horario servicio", "Horario llegada", "Requerimientos"]) },
-  { key: "catering", name: "Catering", kind: "vendor", core: true, fields: ["Pago",  "Servicio",  "Cantidad de horas",  "Cantidad de personas confirmadas",  "Fletes",  "Depósito de garantía",  "Degustación",  "Precoctel",  "Recepción",  "Islas",  "Plato principal",  "Menú niños",  "Menú vegetariano",  "Menú celíaco",  "Postre",  "Mesa dulce",  "Torta de bodas",  "Café",  "Fin de fiesta gastronómico",  "Mantelería",  "Vinos y champagne",  "Adicionales",  "Aclaraciones",  "Vianda proveedores"] },
+  { key: "catering", name: "Catering", kind: "vendor", core: true, fields: ["Pago",  "Servicio",  "Cantidad de horas",  "Cantidad de personas confirmadas",  "Fletes",  "Depósito de garantía",  "Degustación",  "Precoctel",  "Recepción",  "Islas",  "Plato principal",  "Menú niños",  "Menú vegetariano",  "Menú celíaco",  "Postre",  "Mesa dulce",  "Torta de bodas",  "Café",  "Fin de fiesta gastronómico",  "Mantelería",  "Vinos y champagne",  "Cálculo de vinos",  "Adicionales",  "Aclaraciones",  "Vianda proveedores"] },
   { key: "barra", name: "Barra de tragos", kind: "vendor", core: true, fields: ["Pago",  "Servicio",  "Cantidad de horas",  "Cantidad de personas confirmadas",  "Fletes",  "Depósito de garantía",  "Degustación",  "Precoctel",  "Trago de la novia",  "Trago del novio",  "Tragos de autor",  "Tragos clásicos",  "Etiquetas",  "Personal",  "Cervezas",  "Cervezas sin alcohol",  "Módulos recepción",  "Módulos fiesta",  "Esquinero",  "Adicionales",  "Aclaraciones"] },
   { key: "dj", name: "DJ y técnica", kind: "vendor", core: true, fields: ["Pago",  "Cantidad de horas",  "Fletes",  "Depósito de garantía",  "DJ",  "Reunión musical",  "Ceremonia",  "Recepción",  "Salón principal",  "Pista de baile",  "Sector dj",  "Efectos",  "Requerimientos proveedores",  "Visuales",  "Grupo electrógeno",  "Aclaraciones"] },
   { key: "ambientacion", name: "Ambientación", kind: "vendor", core: true, fields: ["Pago",  "Cantidad de personas confirmadas",  "Fletes",  "Depósito de garantía",  "Paleta de colores / flores",  "Sector de ingreso",  "Ceremonia",  "Recepción",  "Sector principal",  "Adicionales",  "Aclaraciones",  "Plan A",  "Plan B"] },
@@ -224,6 +224,9 @@ function reshapeToTemplate(block: BriefBlock, required: string[]) {
   block.templateVersion = TEMPLATE_VERSION;
 }
 
+/** Rows added to the catalog later that go right under another row in stored blocks (phase 11 S3). */
+const PLACED_AFTER: Record<string, string> = { "Cálculo de vinos": "Vinos y champagne" };
+
 export function withCatalogFields(block: BriefBlock): BriefBlock {
   const current = catalogBlock(block.key)?.name;
   if (current && RENAMED_BLOCKS[block.key]?.includes(block.name)) block.name = current;
@@ -236,7 +239,11 @@ export function withCatalogFields(block: BriefBlock): BriefBlock {
   const have = new Set(block.fields.map((f) => f.label));
   const removed = new Set(block.removedFields ?? []);
   const missing = required.filter((label) => !have.has(label) && !removed.has(label));
-  block.fields.push(...missing.map((label) => ({ label, detail: "", note: "" })));
+  // Missing rows go after the block's own ones, except the few that belong under a given row.
+  for (const label of missing) {
+    const after = PLACED_AFTER[label] ? block.fields.findIndex((f) => f.label === PLACED_AFTER[label]) : -1;
+    block.fields.splice(after === -1 ? block.fields.length : after + 1, 0, { label, detail: "", note: "" });
+  }
   return block;
 }
 

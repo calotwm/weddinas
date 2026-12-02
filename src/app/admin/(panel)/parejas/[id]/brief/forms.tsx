@@ -230,7 +230,21 @@ export function BriefBlockForm({ coupleId, block, budgetPayment }: { coupleId: s
                   <p className="text-xs text-ink/55">Sale del presupuesto</p>
                 </div>
               ) : (
-                <NoteField name="detail" defaultValue={f.detail} aria-label={`${f.label}: detalle`} placeholder="Detalle" className="field !py-2" />
+                <div>
+                  <NoteField
+                    name="detail"
+                    defaultValue={f.detail}
+                    aria-label={`${f.label}: detalle`}
+                    placeholder={f.label === "Cálculo de vinos" ? "Pegá el link del cálculo" : "Detalle"}
+                    className="field !py-2"
+                  />
+                  {/* A link in the detail (e.g. the wine calculation) opens from here too. */}
+                  {/https?:\/\/\S+/.exec(f.detail) && (
+                    <a href={/https?:\/\/\S+/.exec(f.detail)![0]} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-xs font-semibold text-teal underline">
+                      Abrir link
+                    </a>
+                  )}
+                </div>
               )}
               {f.label === TEAM_FIELD && !f.isNew ? (
                 // The Equipo row only takes its detail; what it already had stays as it is (the form sends one value per row).
