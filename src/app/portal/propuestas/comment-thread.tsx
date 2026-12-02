@@ -2,10 +2,10 @@ import type { CommentAuthor, ProposalComment } from "@/core/couple";
 import { formatShortDate } from "@/lib/format";
 
 /** The question/answer thread of one proposal; `viewer` decides which side reads as "you". */
-export function CommentThread({ comments, viewer }: { comments: ProposalComment[] | undefined; viewer: CommentAuthor }) {
+export function CommentThread({ comments, viewer, coupleName = "Los novios" }: { comments: ProposalComment[] | undefined; viewer: CommentAuthor; coupleName?: string }) {
   if (!comments?.length) return null;
   const who = (author: CommentAuthor) =>
-    author === viewer ? (viewer === "couple" ? "Ustedes" : "Vos (equipo)") : author === "team" ? "Equipo Weddinas" : "Los novios";
+    author === viewer ? (viewer === "couple" ? "Ustedes" : "Vos (equipo)") : author === "team" ? "Equipo Weddinas" : coupleName;
   return (
     <ol className="space-y-2">
       {comments.map((c) => (

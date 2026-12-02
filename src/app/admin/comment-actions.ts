@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { coupleCommentsFor } from "@/core/proposal-comment-alerts";
 import { memberName, mentionsFor, TEAM_COMMENT_MAX, TeamCommentError } from "@/core/team-comments";
 import { currentTeamUser, requireAdmin, teamMembers } from "@/server/auth";
 import { portal } from "@/server/container";
@@ -41,7 +42,9 @@ export async function setMentionDone(formData: FormData): Promise<void> {
 export async function markMentionsSeen(): Promise<void> {
   await requireAdmin();
   const me = await currentTeamUser();
-  if (me) await portal.markMentionsSeen(me);
+  if (!me) return;
+  await portal.markMentionsSeen(me);
+  await portal.markProposalCommentsSeen(me);
 }
 
 export interface MentionStatus {
@@ -55,12 +58,19 @@ export async function mentionStatus(): Promise<MentionStatus> {
   await requireAdmin();
   const me = await currentTeamUser();
   if (!me) return { unseen: 0, latest: null };
-  const unseen = mentionsFor(await portal.listCouples(), me).filter((m) => !m.seen);
-  const newest = [...unseen].sort((a, b) => b.comment.at.localeCompare(a.comment.at))[0];
+  const couples = await portal.listCouples();
+  // Brief mentions and the couples' proposal questions share the bell.
+  const unseen = [
+    ...mentionsFor(couples, me)
+      .filter((m) => !m.seen)
+      .map((m) => ({ id: m.comment.id, at: m.comment.at, who: m.comment.author ? memberName(m.comment.author) : "El equipo", where: `${m.blockName} · ${m.coupleName}`, text: m.comment.text })),
+    ...coupleCommentsFor(couples, me)
+      .filter((c) => !c.seen)
+      .map((c) => ({ id: c.comment.id, at: c.comment.at, who: c.coupleName, where: `Propuesta ${c.proposalTitle}`, text: c.comment.text })),
+  ];
+  const newest = unseen.sort((a, b) => b.at.localeCompare(a.at))[0];
   return {
     unseen: unseen.length,
-    latest: newest
-      ? { id: newest.comment.id, who: newest.comment.author ? memberName(newest.comment.author) : "El equipo", where: `${newest.blockName} · ${newest.coupleName}`, text: newest.comment.text.slice(0, 140) }
-      : null,
+    latest: newest ? { id: newest.id, who: newest.who, where: newest.where, text: newest.text.slice(0, 140) } : null,
   };
 }

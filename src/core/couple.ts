@@ -13,6 +13,8 @@ export interface ProposalComment {
   text: string;
   /** ISO time it was written. */
   at: string;
+  /** Team members who already saw a couple's comment in their bell. Missing until someone sees it. */
+  seenBy?: string[];
 }
 
 export interface ScheduleItem {

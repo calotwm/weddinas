@@ -16,6 +16,8 @@ export const getCurrentCouple = cache(async () => {
   return {
     ...couple,
     teamComments: [],
+    // Which team members saw each question is the team's.
+    proposals: couple.proposals.map((p) => (p.comments ? { ...p, comments: p.comments.map(({ id, author, text, at }) => ({ id, author, text, at })) } : p)),
     timing: coupleTiming(couple.timing),
     timingSettings: { showHoursMinutes: couple.timingSettings.showHoursMinutes, columns: [] },
   };

@@ -109,10 +109,10 @@ export default async function CoupleAdminPage({ params }: { params: Promise<{ id
                   )}
                   {p.coupleComment && <p className="mt-2 rounded-xl bg-peach-soft px-3 py-2 text-sm text-ink/80">“{p.coupleComment}”</p>}
                   {isPresented(p) && (
-                    <details className="mt-3" open={(p.comments?.length ?? 0) > 0}>
+                    <details id={`propuesta-${p.id}`} className="mt-3 scroll-mt-24" open={(p.comments?.length ?? 0) > 0}>
                       <summary className="cursor-pointer text-xs font-semibold text-teal">Preguntas ({p.comments?.length ?? 0})</summary>
                       <div className="mt-3 space-y-3">
-                        <CommentThread comments={p.comments} viewer="team" />
+                        <CommentThread comments={p.comments} viewer="team" coupleName={names} />
                         <form action={replyToProposal} className="space-y-2">
                           {hidden}
                           <input type="hidden" name="proposalId" value={p.id} />

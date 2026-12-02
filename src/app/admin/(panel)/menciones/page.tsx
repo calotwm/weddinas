@@ -2,6 +2,7 @@ import Link from "next/link";
 import { setMentionDone } from "@/app/admin/comment-actions";
 import { Icon } from "@/components/icons";
 import { SubmitButton } from "@/components/submit-button";
+import { coupleCommentsFor } from "@/core/proposal-comment-alerts";
 import { memberName, mentionsFor } from "@/core/team-comments";
 import { currentTeamUser, requireAdmin } from "@/server/auth";
 import { portal } from "@/server/container";
@@ -24,7 +25,9 @@ export default async function MentionsPage() {
       </div>
     );
   }
-  const mentions = mentionsFor(await portal.listCouples(), me);
+  const couples = await portal.listCouples();
+  const mentions = mentionsFor(couples, me);
+  const questions = coupleCommentsFor(couples, me).slice(0, 30);
   const pending = mentions.filter((m) => !m.done);
 
   return (
@@ -65,6 +68,27 @@ export default async function MentionsPage() {
           </li>
         ))}
       </ul>
+      {questions.length > 0 && (
+        <section className="space-y-3">
+          <h3 className="font-display text-2xl text-forest">Comentarios de los novios en propuestas</h3>
+          <ul className="space-y-3">
+            {questions.map((q) => (
+              <li key={q.comment.id} className="card !py-4">
+                <p className="flex flex-wrap items-center gap-2 text-xs text-ink/55">
+                  {!q.seen && <span className="chip bg-rust text-cream">Nuevo</span>}
+                  <span className="font-semibold text-forest">{q.coupleName}</span>
+                  <span>{when(q.comment.at)}</span>
+                  <span>·</span>
+                  <Link href={`/admin/parejas/${q.coupleId}#propuesta-${q.proposalId}`} className="font-semibold text-teal underline">
+                    Propuesta {q.proposalTitle}
+                  </Link>
+                </p>
+                <p className="mt-1 text-sm whitespace-pre-line">{q.comment.text}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

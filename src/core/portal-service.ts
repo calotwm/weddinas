@@ -919,6 +919,18 @@ export class PortalService {
   }
 
   /** Marks every mention of the member as seen, so the bell stops counting them. */
+  /** The couple's proposal comments `member` has not seen yet stop counting in their bell. */
+  async markProposalCommentsSeen(member: string): Promise<void> {
+    const unseen = (c: Couple) =>
+      c.proposals.flatMap((p) => p.comments ?? []).filter((m) => m.author === "couple" && !(m.seenBy ?? []).includes(member));
+    for (const couple of await this.repo.list()) {
+      if (unseen(couple).length === 0) continue;
+      await this.mutate(couple.id, (c) => {
+        for (const comment of unseen(c)) (comment.seenBy ??= []).push(member);
+      });
+    }
+  }
+
   async markMentionsSeen(member: string): Promise<void> {
     for (const couple of await this.repo.list()) {
       if (!(couple.teamComments ?? []).some((m) => m.mentions.includes(member) && !m.seenBy.includes(member))) continue;
