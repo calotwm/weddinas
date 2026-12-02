@@ -14,7 +14,7 @@ export interface PickedFile {
   type: string;
 }
 
-const OFFICE = ["doc", "docx", "xls", "xlsx", "ppt", "pptx", "csv", "txt"];
+const OFFICE = ["doc", "docx", "xls", "xlsx", "ppt", "pptx", "csv", "txt", "mp3", "wav", "ogg", "m4a", "mp4", "mov"];
 
 function kind(file: PickedFile): "pdf" | "image" | "heic" | "document" | null {
   const ext = file.name.slice(file.name.lastIndexOf(".") + 1).toLowerCase();

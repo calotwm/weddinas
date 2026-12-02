@@ -1312,9 +1312,9 @@ export class PortalService {
     });
   }
 
-  /** Papelería: a stationery design image uploaded by the team. */
+  /** Elementos gráficos: a design the team uploads (image, PDF or any accepted file). */
   async addStationery(coupleId: string, fileId: string): Promise<void> {
-    if (!isImageId(fileId)) throw new Error("Invalid stationery file");
+    if (!isAnyFileId(fileId)) throw new Error("Invalid stationery file");
     await this.mutate(coupleId, (c) => {
       if (c.teamFiles.stationeryIds.length >= MAX_STATIONERY) throw new Error("Too many stationery designs");
       c.teamFiles.stationeryIds.push(fileId);

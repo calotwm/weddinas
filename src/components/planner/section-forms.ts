@@ -4,9 +4,9 @@ import { GUEST_IMPORT_LIMITS, GuestImportError, parseGuestFile } from "@/core/gu
 import { GUEST_AGES, GUEST_STATUSES, MAX_GUEST_NOTES, MAX_GUESTS } from "@/core/guests";
 import { MAX_AESTHETIC_PHOTOS, MAX_STATIONERY, type AestheticInput, type GuestInput, type TimingInput } from "@/core/portal-service";
 import { normalizeClock } from "@/core/timing";
-import { MAX_IMAGE_BYTES } from "@/core/uploads";
+import { MAX_DOCUMENT_BYTES, MAX_IMAGE_BYTES } from "@/core/uploads";
 import { files, portal } from "@/server/container";
-import { megabytes, UPLOAD_REQUEST_MAX_BYTES } from "@/core/upload-limits";
+import { ANY_FILE_KINDS, megabytes, UPLOAD_REQUEST_MAX_BYTES } from "@/core/upload-limits";
 
 // Form parsing shared by the couple's and the team's server actions for Estética, Timing and Invitados.
 // Callers authorize first (requireCoupleId / requireAdmin) and pass the couple id they trust.
@@ -22,7 +22,7 @@ export type UploadResult = { error?: string; ok?: number } | null;
 async function uploadImages(
   coupleId: string,
   formData: FormData,
-  { max, current, add }: { max: number; current: number; add: (fileId: string) => Promise<void> },
+  { max, current, add, anyFile = false }: { max: number; current: number; add: (fileId: string) => Promise<void>; anyFile?: boolean },
 ): Promise<UploadResult> {
   const picked = formData.getAll("photos").filter((f): f is File => f instanceof File && f.size > 0);
   if (picked.length === 0) return { error: "Elegí al menos una foto." };
@@ -30,15 +30,18 @@ async function uploadImages(
   if (picked.length > room) {
     return { error: room > 0 ? `Se pueden sumar ${room} foto${room === 1 ? "" : "s"} más.` : `Ya hay ${max} fotos: hay que quitar alguna para sumar otra.` };
   }
-  if (picked.some((f) => f.size > MAX_IMAGE_BYTES)) return { error: "Cada foto puede pesar hasta 5 MB." };
+  if (picked.some((f) => f.size > (anyFile ? MAX_DOCUMENT_BYTES : MAX_IMAGE_BYTES))) {
+    return { error: anyFile ? `Cada archivo puede pesar hasta ${megabytes(MAX_DOCUMENT_BYTES)} (las imágenes, hasta 5 MB).` : "Cada foto puede pesar hasta 5 MB." };
+  }
   if (picked.reduce((n, f) => n + f.size, 0) > MAX_UPLOAD_BYTES) return { error: `Entre todas pesan más de ${megabytes(MAX_UPLOAD_BYTES)}: conviene subirlas en partes.` };
 
   for (const file of picked) {
     let photoId: string;
     try {
-      photoId = await files.saveImage(coupleId, new Uint8Array(await file.arrayBuffer()));
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      photoId = await (anyFile ? files.saveDocument(coupleId, bytes, file.name) : files.saveImage(coupleId, bytes));
     } catch {
-      return { error: `«${file.name.slice(0, 80)}» no es una foto en JPG, PNG o WebP.` };
+      return { error: anyFile ? `«${file.name.slice(0, 80)}» no se pudo subir: ${ANY_FILE_KINDS}, imágenes hasta 5 MB.` : `«${file.name.slice(0, 80)}» no es una foto en JPG, PNG o WebP.` };
     }
     try {
       await add(photoId);
@@ -59,7 +62,8 @@ export async function uploadAestheticPhotos(coupleId: string, formData: FormData
 /** Papelería: the stationery designs, uploaded by the team only (callers use requireAdmin). */
 export async function uploadStationery(coupleId: string, formData: FormData): Promise<UploadResult> {
   const current = (await portal.getCouple(coupleId))?.teamFiles.stationeryIds.length ?? 0;
-  return uploadImages(coupleId, formData, { max: MAX_STATIONERY, current, add: (id) => portal.addStationery(coupleId, id) });
+  // Designs can be PDFs or any other accepted file (phase 11 S6).
+  return uploadImages(coupleId, formData, { max: MAX_STATIONERY, current, add: (id) => portal.addStationery(coupleId, id), anyFile: true });
 }
 
 export async function removeStationery(coupleId: string, fileId: string): Promise<void> {

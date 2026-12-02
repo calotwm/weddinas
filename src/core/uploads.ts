@@ -3,7 +3,7 @@ import { MAX_DOCUMENT_BYTES, MAX_IMAGE_BYTES, MAX_SPREADSHEET_BYTES, opensInBrow
 export { MAX_DOCUMENT_BYTES, MAX_IMAGE_BYTES, MAX_SPREADSHEET_BYTES, opensInBrowser };
 
 export interface FileType {
-  ext: "jpg" | "png" | "webp" | "pdf" | "xlsx" | "docx" | "pptx" | "doc" | "xls" | "ppt" | "csv" | "txt";
+  ext: "jpg" | "png" | "webp" | "pdf" | "xlsx" | "docx" | "pptx" | "doc" | "xls" | "ppt" | "csv" | "txt" | MediaExt;
   mime: string;
 }
 
@@ -20,6 +20,12 @@ const MIME: Record<FileType["ext"], string> = {
   ppt: "application/vnd.ms-powerpoint",
   csv: "text/csv; charset=utf-8",
   txt: "text/plain; charset=utf-8",
+  mp3: "audio/mpeg",
+  wav: "audio/wav",
+  ogg: "audio/ogg",
+  m4a: "audio/mp4",
+  mp4: "video/mp4",
+  mov: "video/quicktime",
 };
 
 /** Identifies an image by its leading bytes, ignoring whatever type the browser claimed (no SVG: it can carry scripts). */
@@ -104,7 +110,7 @@ export function xlsxLimitError(bytes: Uint8Array, limits = XLSX_LIMITS): "unread
   return null;
 }
 
-const FILE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp|pdf|xlsx|docx|pptx|doc|xls|ppt|csv|txt)$/;
+const FILE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp|pdf|xlsx|docx|pptx|doc|xls|ppt|csv|txt|mp3|wav|ogg|m4a|mp4|mov)$/;
 
 /** Generated file ids are a UUID plus a known extension, so they can never point outside a couple's folder. */
 export const isFileId = (id: string) => FILE_ID.test(id);
@@ -121,6 +127,27 @@ const OOXML: Array<[entry: string, ext: "docx" | "xlsx" | "pptx"]> = [
   [WORKBOOK_ENTRY, "xlsx"],
   ["ppt/presentation.xml", "pptx"],
 ];
+
+type MediaExt = "mp3" | "wav" | "ogg" | "m4a" | "mp4" | "mov";
+
+/**
+ * Audio and video by their leading bytes: WAV, OGG and MP3 with an ID3 tag carry a clear signature; a bare MP3
+ * frame (0xFFEx) is only trusted when the name ends in .mp3; MP4 family files ("ftyp" box) take the name's
+ * extension among m4a, mp4 and mov. They are always downloaded, never played inline.
+ */
+function detectMedia(bytes: Uint8Array, ext: string): MediaExt | null {
+  const b = Buffer.from(bytes.subarray(0, 12));
+  if (b.length < 4) return null;
+  if (b.toString("latin1", 0, 4) === "RIFF" && b.toString("latin1", 8, 12) === "WAVE") return "wav";
+  if (b.toString("latin1", 0, 4) === "OggS") return "ogg";
+  if (b.toString("latin1", 0, 3) === "ID3") return "mp3";
+  if (ext === "mp3" && b[0] === 0xff && (b[1] & 0xe0) === 0xe0) return "mp3";
+  if (b.length >= 8 && b.toString("latin1", 4, 8) === "ftyp") {
+    // Same box in HEIC photos and other formats: only the media names count.
+    return ext === "m4a" || ext === "mov" || ext === "mp4" ? ext : null;
+  }
+  return null;
+}
 
 /** Plain text: valid UTF-8 without control bytes or markup a browser could run. */
 function isPlainText(bytes: Uint8Array): boolean {
@@ -153,5 +180,6 @@ export function detectFile(bytes: Uint8Array, fileName = ""): FileType | null {
     return ext === "doc" || ext === "xls" || ext === "ppt" ? { ext, mime: MIME[ext] } : null;
   }
   if ((ext === "csv" || ext === "txt") && isPlainText(bytes)) return { ext, mime: MIME[ext] };
-  return null;
+  const media = detectMedia(bytes, ext);
+  return media ? { ext: media, mime: MIME[media] } : null;
 }

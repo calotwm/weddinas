@@ -22,7 +22,7 @@ describe("attachmentPickProblem", () => {
     // Phase 10: Word, Excel and the other Office files are taken.
     expect(attachmentPickProblem([file("contrato.docx", 10), file("plano.xlsx", 10)])).toBeNull();
     expect(attachmentPickProblem([file("app.exe", 10), file("IMG_1.HEIC", 10, "image/heic")])).toBe(
-      "No se pueden subir: app.exe (solo PDF, imágenes (JPG, PNG, WebP), Word, Excel, PowerPoint, CSV o texto), IMG_1.HEIC (foto de iPhone: guardala como JPG).",
+      "No se pueden subir: app.exe (solo PDF, imágenes (JPG, PNG, WebP), Word, Excel, PowerPoint, CSV, texto, audio (MP3, WAV, M4A, OGG) o video (MP4, MOV)), IMG_1.HEIC (foto de iPhone: guardala como JPG).",
     );
   });
 

@@ -190,19 +190,31 @@ export function TeamImageGallery({
           </p>
         </div>
         {edit && fileIds.length < max && (
-          <UploadForm action={action} inputId={inputId} inputName="photos" accept={IMAGE_TYPES} multiple label="Subir diseños" fields={fields} />
+          <UploadForm action={action} inputId={inputId} inputName="photos" accept={ANY_FILE_ACCEPT} multiple label="Subir diseños" fields={fields} />
         )}
       </div>
       {state?.error && <p role="alert" className="text-sm text-rust">{state.error}</p>}
       {fileIds.length === 0 ? (
-        <p className="text-sm text-ink/50">{edit ? "Todavía no subiste diseños. JPG, PNG o WebP de hasta 5 MB cada uno." : emptyText}</p>
+        <p className="text-sm text-ink/50">{edit ? "Todavía no subiste diseños. Imágenes (hasta 5 MB), PDF u otros archivos." : emptyText}</p>
       ) : (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {fileIds.map((id, i) => (
             <li key={id} className="group relative">
-              <a href={photoUrl(coupleId, id)} target="_blank" rel="noreferrer">
-                <img src={photoUrl(coupleId, id)} alt={`${title} ${i + 1}`} className="aspect-square w-full rounded-2xl object-cover ring-1 ring-forest/10" />
-              </a>
+              {/.(jpg|png|webp)$/.test(id) ? (
+                <a href={photoUrl(coupleId, id)} target="_blank" rel="noreferrer">
+                  <img src={photoUrl(coupleId, id)} alt={`${title} ${i + 1}`} className="aspect-square w-full rounded-2xl object-cover ring-1 ring-forest/10" />
+                </a>
+              ) : (
+                <a
+                  href={photoUrl(coupleId, id)}
+                  {...(opensInBrowser(id) ? { target: "_blank", rel: "noreferrer" } : { download: true })}
+                  className="flex aspect-square w-full flex-col items-center justify-center gap-2 rounded-2xl bg-sand/60 text-forest ring-1 ring-forest/10"
+                >
+                  <Icon name="file" className="h-8 w-8" />
+                  <span className="text-sm font-semibold uppercase">{id.slice(id.lastIndexOf(".") + 1)}</span>
+                  <span className="sr-only">{title} {i + 1}</span>
+                </a>
+              )}
               {edit && (
                 <form action={edit.remove} className="absolute top-2 right-2">
                   <HiddenFields fields={{ ...fields, fileId: id }} />

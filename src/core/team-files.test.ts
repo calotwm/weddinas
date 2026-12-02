@@ -56,8 +56,10 @@ describe("team files: inspiration, Papelería, timing image and link, Planos", (
       expect((await load()).teamFiles.stationeryIds).toEqual(ids.slice(1));
     });
 
-    it("only takes images", async () => {
-      await expect(service.addStationery(coupleId, fileId(1, "pdf"))).rejects.toThrow("Invalid");
+    it("takes designs in any accepted file type, PDF included (phase 11 S6), never a path", async () => {
+      await service.addStationery(coupleId, fileId(1, "pdf"));
+      expect((await load()).teamFiles.stationeryIds).toEqual([fileId(1, "pdf")]);
+      await service.removeStationery(coupleId, fileId(1, "pdf"));
       await expect(service.addStationery(coupleId, "../db.json")).rejects.toThrow("Invalid");
       expect((await load()).teamFiles.stationeryIds).toEqual([]);
     });
